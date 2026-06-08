@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Deméritos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab-button {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        button.delete {
+            background: #e74c3c;
+            padding: 5px 10px;
+            width: auto;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        button.delete:hover {
+            background: #c0392b;
+        }
+
+        button.remove-demerito {
+            background: #27ae60;
+            padding: 5px 10px;
+            width: auto;
+            font-size: 12px;
+        }
+
+        button.remove-demerito:hover {
+            background: #229954;
+        }
+
+        .records-section {
+            grid-column: 1 / -1;
+        }
+
+        .search-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .records-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .record-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .record-list h3 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+
+        .record-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 3px solid #e74c3c;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-item.redencion {
+            border-left-color: #27ae60;
+        }
+
+        .record-info {
+            flex: 1;
+        }
+
+        .record-info p {
+            margin: 3px 0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .record-info strong {
+            color: #333;
+        }
+
+        .record-date {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .info-badge {
+            background: #e8f4f8;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 3px solid #3498db;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .contador-demeritos {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 3px solid #ffc107;
+            color: #856404;
+            font-weight: 600;
+        }
+
+        .student-details {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            border-left: 3px solid #2196f3;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-grid .form-group {
+            margin-bottom: 0;
+        }
+
+        .centro-info {
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 3px solid #4caf50;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .records-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+            .button-group button {
+                width: 100%;
+            }
+            .tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Sistema de Deméritos y Redenciones</h1>
+
+        <!-- Pestañas -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="cambiarTab('demeritos')">📊 Deméritos</button>
+            <button class="tab-button" onclick="cambiarTab('registro')">➕ Registrar Estudiante</button>
+        </div>
+
+        <!-- TAB 1: DEMÉRITOS -->
+        <div id="tab-demeritos" class="tab-content active">
+            <!-- Sección de Búsqueda -->
+            <div class="search-section">
+                <h2 style="color: #667eea; margin-bottom: 15px;">🔍 Buscar Estudiante</h2>
+                <div class="search-grid">
+                    <div class="form-group">
+                        <label for="buscar-nie">NIE del Estudiante:</label>
+                        <input type="text" id="buscar-nie" placeholder="Escribe el NIE...">
+                    </div>
+                    <div class="form-group">
+                        <label for="buscar-nombre">Nombre del Estudiante:</label>
+                        <input type="text" id="buscar-nombre" placeholder="Escribe el nombre...">
+                    </div>
+                </div>
+                <div id="info-estudiante" class="info-badge" style="display: none;"></div>
+                <div id="detalles-estudiante" class="student-details" style="display: none;"></div>
+                <div id="contador-demeritos" class="contador-demeritos" style="display: none;"></div>
+            </div>
+
+            <div class="main-grid">
+                <!-- Sección Agregar Demerito -->
+                <div class="section">
+                    <h2>➕ Agregar Demerito</h2>
+                    <div id="demerito-message"></div>
+                    <form id="form-demerito">
+                        <div class="form-group">
+                            <label for="demerito-nie">NIE del Estudiante:</label>
+                            <input type="text" id="demerito-nie" placeholder="Escribe el NIE..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="demerito-nombre">Nombre Completo:</label>
+                            <input type="text" id="demerito-nombre" placeholder="Se completará automáticamente..." readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="demerito-grado">Grado:</label>
+                            <input type="text" id="demerito-grado" placeholder="Se completará automáticamente..." readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="demerito-seccion">Sección:</label>
+                            <input type="text" id="demerito-seccion" placeholder="Se completará automáticamente..." readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="demerito-turno">Turno:</label>
+                            <input type="text" id="demerito-turno" placeholder="Se completará automáticamente..." readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="demerito-fecha">Fecha:</label>
+                            <input type="date" id="demerito-fecha" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="demerito-tipo">Tipo de Demerito:</label>
+                            <select id="demerito-tipo" required>
+                                <option value="">Seleccionar tipo...</option>
+                                <option value="No saludar">No saludar</option>
+                                <option value="No decir por favor">No decir por favor</option>
+                                <option value="No decir gracias">No decir gracias</option>
+                                <option value="Tono irrespetuoso">Tono irrespetuoso</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="demerito-observacion">Observación:</label>
+                            <textarea id="demerito-observacion" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="demerito-registrado">Registrado por:</label>
+                            <input type="text" id="demerito-registrado">
+                        </div>
+                        <button type="submit">Agregar Demerito</button>
+                    </form>
+                </div>
+
+                <!-- Sección Agregar Redencion -->
+                <div class="section">
+                    <h2>✅ Agregar Redencion</h2>
+                    <div id="redencion-message"></div>
+                    <form id="form-redencion">
+                        <div class="form-group">
+                            <label for="redencion-nie">NIE del Estudiante:</label>
+                            <input type="text" id="redencion-nie" placeholder="Escribe el NIE..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="redencion-nombre">Nombre Completo:</label>
+                            <input type="text" id="redencion-nombre" placeholder="Se completará automáticamente..." readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="redencion-grado">Grado:</label>
+                            <input type="text" id="redencion-grado" placeholder="Se completará automáticamente..." readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="redencion-seccion">Sección:</label>
+                            <input type="text" id="redencion-seccion" placeholder="Se completará automáticamente..." readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="redencion-fecha">Fecha:</label>
+                            <input type="date" id="redencion-fecha" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="redencion-tipo">Tipo de Redencion:</label>
+                            <select id="redencion-tipo" required>
+                                <option value="">Seleccionar tipo...</option>
+                                <option value="Cortesia ejemplar">Cortesia ejemplar</option>
+                                <option value="Orden y limpieza">Orden y limpieza</option>
+                                <option value="Campaña de valores">Campaña de valores</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="redencion-responsable">Responsable:</label>
+                            <input type="text" id="redencion-responsable">
+                        </div>
+                        <button type="submit">Agregar Redencion</button>
+                    </form>
+                </div>
+
+                <!-- Sección Registros -->
+                <div class="records-section">
+                    <h2 style="margin-bottom: 20px;">📊 Registros</h2>
+
+                    <div class="records-grid">
+                        <!-- Deméritos -->
+                        <div class="record-list">
+                            <h3>❌ Deméritos Registrados</h3>
+                            <div id="lista-demeritos" class="no-data">Busca un estudiante para ver sus deméritos</div>
+                        </div>
+
+                        <!-- Redenciones -->
+                        <div class="record-list">
+                            <h3>✨ Redenciones Registradas</h3>
+                            <div id="lista-redenciones" class="no-data">Busca un estudiante para ver sus redenciones</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: REGISTRAR ESTUDIANTE -->
+        <div id="tab-registro" class="tab-content">
+            <div class="section" style="max-width: 600px; margin: 0 auto;">
+                <h2>➕ Registrar Nuevo Estudiante</h2>
+                <div class="centro-info">
+                    🏫 Centro Educativo: Instituto Nacional Tecnico Industrial
+                </div>
+                <div id="registro-message"></div>
+                <form id="form-registro">
+                    <div class="form-group">
+                        <label for="registro-nie">NIE:</label>
+                        <input type="text" id="registro-nie" placeholder="Número de Identidad del Estudiante" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registro-nombre">Nombre Completo:</label>
+                        <input type="text" id="registro-nombre" placeholder="Nombre y Apellidos" required>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="registro-sexo">Sexo:</label>
+                            <select id="registro-sexo" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="Hombre">Hombre</option>
+                                <option value="Mujer">Mujer</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="registro-grado">Grado:</label>
+                            <select id="registro-grado" required>
+                                <option value="">Seleccionar grado...</option>
+                                <option value="Primer año">Primer año</option>
+                                <option value="Segundo año">Segundo año</option>
+                                <option value="Tercer año">Tercer año</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="registro-seccion">Sección:</label>
+                            <input type="text" id="registro-seccion" placeholder="Ej: A, B, C..." required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="registro-turno">Turno:</label>
+                            <select id="registro-turno" required>
+                                <option value="">Seleccionar turno...</option>
+                                <option value="Matutino">Matutino</option>
+                                <option value="Vespertino">Vespertino</option>
+                                <option value="Nocturno">Nocturno</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit">Registrar Estudiante</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'api.php';
+        let estudianteSeleccionado = null;
+
+        // Cambiar entre pestañas
+        function cambiarTab(tab) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+
+            // Mostrar tab seleccionado
+            document.getElementById('tab-' + tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Establecer fecha actual
+        document.getElementById('demerito-fecha').valueAsDate = new Date();
+        document.getElementById('redencion-fecha').valueAsDate = new Date();
+
+        // Cargar estudiantes
+        async function cargarEstudiantes() {
+            try {
+                const response = await fetch(`${API_URL}?action=get_estudiantes`);
+                const estudiantes = await response.json();
+                return estudiantes;
+            } catch (error) {
+                console.error('Error al cargar estudiantes:', error);
+                return [];
+            }
+        }
+
+        // Buscar estudiante por NIE o nombre
+        async function buscarEstudiante() {
+            const nie = document.getElementById('buscar-nie').value.trim();
+            const nombre = document.getElementById('buscar-nombre').value.toLowerCase().trim();
+
+            if (!nie && !nombre) {
+                document.getElementById('info-estudiante').style.display = 'none';
+                document.getElementById('detalles-estudiante').style.display = 'none';
+                document.getElementById('contador-demeritos').style.display = 'none';
+                document.getElementById('lista-demeritos').innerHTML = '<div class="no-data">Busca un estudiante para ver sus deméritos</div>';
+                document.getElementById('lista-redenciones').innerHTML = '<div class="no-data">Busca un estudiante para ver sus redenciones</div>';
+                estudianteSeleccionado = null;
+                return;
+            }
+
+            const estudiantes = await cargarEstudiantes();
+            const encontrado = estudiantes.find(est => 
+                (nie && est.nie === nie) || 
+                (nombre && est.nombre_completo.toLowerCase().includes(nombre))
+            );
+
+            if (encontrado) {
+                estudianteSeleccionado = encontrado;
+                const infoBadge = document.getElementById('info-estudiante');
+                infoBadge.innerHTML = `<strong>✓ Estudiante encontrado</strong>`;
+                infoBadge.style.display = 'block';
+
+                const detallesBadge = document.getElementById('detalles-estudiante');
+                detallesBadge.innerHTML = `
+                    <strong>NIE:</strong> ${encontrado.nie}<br>
+                    <strong>Nombre:</strong> ${encontrado.nombre_completo}<br>
+                    <strong>Grado:</strong> ${encontrado.grado} - <strong>Sección:</strong> ${encontrado.seccion}<br>
+                    <strong>Turno:</strong> ${encontrado.turno} - <strong>Sexo:</strong> ${encontrado.sexo}
+                `;
+                detallesBadge.style.display = 'block';
+                
+                // Mostrar contador de deméritos
+                const totalDemeritos = await contarDemeritos(encontrado.id_estudiante);
+                const contadorDiv = document.getElementById('contador-demeritos');
+                contadorDiv.innerHTML = `📊 Total de deméritos: <strong>${totalDemeritos}</strong>`;
+                contadorDiv.style.display = 'block';
+                
+                cargarRegistros(encontrado.id_estudiante);
+            } else {
+                estudianteSeleccionado = null;
+                const infoBadge = document.getElementById('info-estudiante');
+                infoBadge.innerHTML = `<strong>✗ No se encontró estudiante</strong> con ese NIE o nombre`;
+                infoBadge.style.display = 'block';
+                infoBadge.style.borderLeftColor = '#e74c3c';
+                infoBadge.style.background = '#fadbd8';
+                infoBadge.style.color = '#922b21';
+                document.getElementById('detalles-estudiante').style.display = 'none';
+                document.getElementById('contador-demeritos').style.display = 'none';
+                document.getElementById('lista-demeritos').innerHTML = '<div class="no-data">Estudiante no encontrado</div>';
+                document.getElementById('lista-redenciones').innerHTML = '<div class="no-data">Estudiante no encontrado</div>';
+            }
+        }
+
+        // Contar deméritos
+        async function contarDemeritos(idEstudiante) {
+            try {
+                const response = await fetch(`${API_URL}?action=get_demeritos&id_estudiante=${idEstudiante}`);
+                const demeritos = await response.json();
+                return demeritos.length;
+            } catch (error) {
+                console.error('Error al contar deméritos:', error);
+                return 0;
+            }
+        }
+
+        // Buscar estudiante por NIE en formulario
+        async function buscarEstudianteFormulario(nie, formType) {
+            if (!nie) return;
+
+            const estudiantes = await cargarEstudiantes();
+            const encontrado = estudiantes.find(est => est.nie === nie);
+
+            if (encontrado) {
+                if (formType === 'demerito') {
+                    document.getElementById('demerito-nombre').value = encontrado.nombre_completo;
+                    document.getElementById('demerito-grado').value = encontrado.grado;
+                    document.getElementById('demerito-seccion').value = encontrado.seccion;
+                    document.getElementById('demerito-turno').value = encontrado.turno;
+                } else if (formType === 'redencion') {
+                    document.getElementById('redencion-nombre').value = encontrado.nombre_completo;
+                    document.getElementById('redencion-grado').value = encontrado.grado;
+                    document.getElementById('redencion-seccion').value = encontrado.seccion;
+                }
+            }
+        }
+
+        // Event listeners para búsqueda
+        document.getElementById('buscar-nie').addEventListener('input', buscarEstudiante);
+        document.getElementById('buscar-nombre').addEventListener('input', buscarEstudiante);
+
+        // Event listeners para formularios
+        document.getElementById('demerito-nie').addEventListener('blur', (e) => {
+            buscarEstudianteFormulario(e.target.value, 'demerito');
+        });
+
+        document.getElementById('redencion-nie').addEventListener('blur', (e) => {
+            buscarEstudianteFormulario(e.target.value, 'redencion');
+        });
+
+        // Registrar nuevo estudiante
+        document.getElementById('form-registro').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('action', 'add_estudiante');
+            formData.append('nie', document.getElementById('registro-nie').value);
+            formData.append('nombre_completo', document.getElementById('registro-nombre').value);
+            formData.append('sexo', document.getElementById('registro-sexo').value);
+            formData.append('grado', document.getElementById('registro-grado').value);
+            formData.append('seccion', document.getElementById('registro-seccion').value);
+            formData.append('turno', document.getElementById('registro-turno').value);
+
+            try {
+                const response = await fetch(API_URL, { method: 'POST', body: formData });
+                const result = await response.json();
+
+                const messageDiv = document.getElementById('registro-message');
+                if (result.success) {
+                    messageDiv.className = 'success';
+                    messageDiv.textContent = '✓ Estudiante registrado exitosamente';
+                    messageDiv.style.display = 'block';
+                    document.getElementById('form-registro').reset();
+                    setTimeout(() => messageDiv.style.display = 'none', 3000);
+                } else {
+                    messageDiv.className = 'error';
+                    messageDiv.textContent = '✗ Error: ' + result.error;
+                    messageDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+
+        // Agregar demerito
+        document.getElementById('form-demerito').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nie = document.getElementById('demerito-nie').value.trim();
+
+            // Buscar el estudiante
+            const estudiantes = await cargarEstudiantes();
+            const estudiante = estudiantes.find(est => est.nie === nie);
+
+            if (!estudiante) {
+                const messageDiv = document.getElementById('demerito-message');
+                messageDiv.className = 'error';
+                messageDiv.textContent = '✗ Estudiante no encontrado. Verifica el NIE.';
+                messageDiv.style.display = 'block';
+                setTimeout(() => messageDiv.style.display = 'none', 3000);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('action', 'add_demerito');
+            formData.append('id_estudiante', estudiante.id_estudiante);
+            formData.append('fecha', document.getElementById('demerito-fecha').value);
+            formData.append('tipo', document.getElementById('demerito-tipo').value);
+            formData.append('observacion', document.getElementById('demerito-observacion').value);
+            formData.append('registrado_por', document.getElementById('demerito-registrado').value);
+
+            try {
+                const response = await fetch(API_URL, { method: 'POST', body: formData });
+                const result = await response.json();
+
+                const messageDiv = document.getElementById('demerito-message');
+                if (result.success) {
+                    messageDiv.className = 'success';
+                    messageDiv.textContent = '✓ Demerito agregado exitosamente';
+                    messageDiv.style.display = 'block';
+                    document.getElementById('form-demerito').reset();
+                    document.getElementById('demerito-fecha').valueAsDate = new Date();
+                    if (estudianteSeleccionado && estudianteSeleccionado.id_estudiante === estudiante.id_estudiante) {
+                        cargarRegistros(estudiante.id_estudiante);
+                        buscarEstudiante();
+                    }
+                    setTimeout(() => messageDiv.style.display = 'none', 3000);
+                } else {
+                    messageDiv.className = 'error';
+                    messageDiv.textContent = '✗ Error: ' + result.error;
+                    messageDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+
+        // Agregar redencion
+        document.getElementById('form-redencion').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nie = document.getElementById('redencion-nie').value.trim();
+
+            // Buscar el estudiante
+            const estudiantes = await cargarEstudiantes();
+            const estudiante = estudiantes.find(est => est.nie === nie);
+
+            if (!estudiante) {
+                const messageDiv = document.getElementById('redencion-message');
+                messageDiv.className = 'error';
+                messageDiv.textContent = '✗ Estudiante no encontrado. Verifica el NIE.';
+                messageDiv.style.display = 'block';
+                setTimeout(() => messageDiv.style.display = 'none', 3000);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('action', 'add_redencion');
+            formData.append('id_estudiante', estudiante.id_estudiante);
+            formData.append('fecha', document.getElementById('redencion-fecha').value);
+            formData.append('tipo', document.getElementById('redencion-tipo').value);
+            formData.append('responsable', document.getElementById('redencion-responsable').value);
+
+            try {
+                const response = await fetch(API_URL, { method: 'POST', body: formData });
+                const result = await response.json();
+
+                const messageDiv = document.getElementById('redencion-message');
+                if (result.success) {
+                    messageDiv.className = 'success';
+                    messageDiv.textContent = '✓ Redencion agregada exitosamente';
+                    messageDiv.style.display = 'block';
+                    document.getElementById('form-redencion').reset();
+                    document.getElementById('redencion-fecha').valueAsDate = new Date();
+                    if (estudianteSeleccionado && estudianteSeleccionado.id_estudiante === estudiante.id_estudiante) {
+                        cargarRegistros(estudiante.id_estudiante);
+                        buscarEstudiante();
+                    }
+                    setTimeout(() => messageDiv.style.display = 'none', 3000);
+                } else {
+                    messageDiv.className = 'error';
+                    messageDiv.textContent = '✗ Error: ' + result.error;
+                    messageDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+
+        // Cargar registros
+        async function cargarRegistros(idEstudiante) {
+            if (!idEstudiante) {
+                document.getElementById('lista-demeritos').innerHTML = '<div class="no-data">Busca un estudiante para ver sus deméritos</div>';
+                document.getElementById('lista-redenciones').innerHTML = '<div class="no-data">Busca un estudiante para ver sus redenciones</div>';
+                return;
+            }
+
+            try {
+                // Cargar deméritos
+                const demeritosResponse = await fetch(`${API_URL}?action=get_demeritos&id_estudiante=${idEstudiante}`);
+                const demeritos = await demeritosResponse.json();
+
+                const listaDemeritos = document.getElementById('lista-demeritos');
+                if (demeritos.length === 0) {
+                    listaDemeritos.innerHTML = '<div class="no-data">Sin deméritos registrados</div>';
+                } else {
+                    listaDemeritos.innerHTML = demeritos.map(d => `
+                        <div class="record-item">
+                            <div class="record-info">
+                                <strong>${d.tipo}</strong>
+                                <p>${d.observacion || 'Sin observación'}</p>
+                                <p class="record-date">${d.fecha} - Por: ${d.registrado_por || 'N/A'}</p>
+                            </div>
+                            <div class="button-group">
+                                <button class="remove-demerito" onclick="agregarRedencionDirecta(${idEstudiante})">Quitar</button>
+                                <button class="delete" onclick="eliminarDemerito(${d.id_demerito})">Eliminar</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                // Cargar redenciones
+                const redencionesResponse = await fetch(`${API_URL}?action=get_redenciones&id_estudiante=${idEstudiante}`);
+                const redenciones = await redencionesResponse.json();
+
+                const listaRedenciones = document.getElementById('lista-redenciones');
+                if (redenciones.length === 0) {
+                    listaRedenciones.innerHTML = '<div class="no-data">Sin redenciones registradas</div>';
+                } else {
+                    listaRedenciones.innerHTML = redenciones.map(r => `
+                        <div class="record-item redencion">
+                            <div class="record-info">
+                                <strong>${r.tipo}</strong>
+                                <p class="record-date">${r.fecha} - Por: ${r.responsable || 'N/A'}</p>
+                            </div>
+                            <button class="delete" onclick="eliminarRedencion(${r.id_redencion})">Eliminar</button>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error al cargar registros:', error);
+            }
+        }
+
+        // Agregar redencion directa desde deméritos
+        async function agregarRedencionDirecta(idEstudiante) {
+            if (!estudianteSeleccionado) return;
+
+            const formData = new FormData();
+            formData.append('action', 'add_redencion');
+            formData.append('id_estudiante', idEstudiante);
+            formData.append('fecha', new Date().toISOString().split('T')[0]);
+            formData.append('tipo', 'Redención por demerito');
+            formData.append('responsable', 'Sistema');
+
+            try {
+                const response = await fetch(API_URL, { method: 'POST', body: formData });
+                const result = await response.json();
+
+                if (result.success) {
+                    cargarRegistros(idEstudiante);
+                    buscarEstudiante();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Eliminar demerito
+        async function eliminarDemerito(id) {
+            if (confirm('¿Estás seguro de que deseas eliminar este demerito?')) {
+                try {
+                    const response = await fetch(`${API_URL}?action=delete_demerito&id_demerito=${id}`);
+                    const result = await response.json();
+                    if (result.success && estudianteSeleccionado) {
+                        cargarRegistros(estudianteSeleccionado.id_estudiante);
+                        buscarEstudiante();
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            }
+        }
+
+        // Eliminar redencion
+        async function eliminarRedencion(id) {
+            if (confirm('¿Estás seguro de que deseas eliminar esta redencion?')) {
+                try {
+                    const response = await fetch(`${API_URL}?action=delete_redencion&id_redencion=${id}`);
+                    const result = await response.json();
+                    if (result.success && estudianteSeleccionado) {
+                        cargarRegistros(estudianteSeleccionado.id_estudiante);
+                        buscarEstudiante();
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
